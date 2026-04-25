@@ -1,12 +1,12 @@
 {
-  "name": "Gestion de salon — La Voie des Mots",
-  "short_name": "Salon Caisse",
-  "description": "Outil de gestion de caisse pour les salons hors les murs",
-  "start_url": "./index.html",
+  "name": "Veille BD Collector",
+  "short_name": "Veille BD",
+  "description": "Veille des sorties BD à fort potentiel collector",
+  "start_url": "/Veille-BD/",
   "display": "standalone",
-  "background_color": "#f5f3ef",
-  "theme_color": "#2d5a3d",
-  "orientation": "any",
+  "background_color": "#1a1208",
+  "theme_color": "#1a1208",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",
