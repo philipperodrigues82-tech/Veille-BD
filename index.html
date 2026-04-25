@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion de salon — La Voie des Mots</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2d5a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Salon Caisse">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --border2: #ccc8c0;
+    --text: #1a1816;
+    --text2: #6b665e;
+    --text3: #a09a91;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --accent-text: #1e3f2b;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --danger-text: #8b1a10;
+    --warn: #b8780a;
+    --warn-light: #fdf6e8;
+    --warn-text: #7a4f05;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-logo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-sep { color: var(--border2); }
+
+  .header-title {
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  .container { max-width: 880px; margin: 0 auto; padding: 24px 20px; }
+
+  h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 1.25rem; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: .75rem; }
+
+  label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; }
+
+  input[type=number], input[type=text], select, textarea {
+    width: 100%;
+    padding: 8px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color .15s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,90,61,0.1);
+  }
+
+  textarea { resize: vertical; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .metric-label { font-size: 12px; color: var(--text3); margin-bottom: 3px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-val { font-size: 20px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  .metric-val.ok { color: var(--accent); }
+  .metric-val.ko { color: var(--danger); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge-ok { background: var(--accent-light); color: var(--accent-text); }
+  .badge-ko { background: var(--danger-light); color: var(--danger-text); }
+  .badge-neu { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+  .badge-info { background: #e8f4fd; color: #1a5276; }
+
+  .sep { border: none; border-top: 1px solid var(--border); margin: .85rem 0; }
+
+  .tabs-nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    background: var(--surface2);
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    background: transparent;
+    color: var(--text2);
+    font-weight: 500;
+    transition: all .15s;
+  }
+
+  .tab-btn:hover { background: var(--surface); color: var(--text); }
+  .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+
+  .coin-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .coin-label { font-size: 13px; color: var(--text2); min-width: 68px; font-weight: 500; }
+  .coin-input { width: 72px; flex-shrink: 0; text-align: right; font-family: 'DM Mono', monospace; }
+  .coin-total { font-size: 13px; color: var(--text); min-width: 80px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; }
+
+  .total-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .total-label { font-size: 14px; color: var(--text2); font-weight: 500; }
+  .total-val { font-size: 20px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+
+  .recap-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  .recap-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--text3);
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .recap-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  .recap-table tr:last-child td { border: none; font-weight: 600; background: var(--surface2); }
+  .recap-table td.mono { font-family: 'DM Mono', monospace; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: var(--surface2); border-color: var(--text3); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { background: var(--accent-text); border-color: var(--accent-text); }
+
+  .btn-danger { border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-light); }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .salon-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    box-shadow: var(--shadow);
+  }
+
+  .salon-item:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(45,90,61,0.1); }
+
+  .jour-pill, .caisse-pill {
+    padding: 5px 13px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text2);
+    font-weight: 500;
+    transition: all .15s;
+  }
+
+  .jour-pill:hover, .caisse-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .jour-pill.active, .caisse-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 14px;
+    border-left: 3px solid;
+  }
+
+  .alert-info { background: #e8f4fd; color: #1a5276; border-color: #2980b9; }
+  .alert-success { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent); }
+  .alert-warn { background: var(--warn-light); color: var(--warn-text); border-color: var(--warn); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .nav-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: .75rem; }
+  .nav-row-label { font-size: 12px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; min-width: 55px; }
+
+  pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .copy-success { color: var(--accent); font-size: 12px; margin-left: 8px; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .salon-meta { font-size: 13px; color: var(--text2); }
+
+  .vide-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text3);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .vide-state p { font-size: 15px; margin-bottom: 16px; }
+
+  @media (max-width: 600px) {
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+    .container { padding: 16px 14px; }
+    .header { padding: 12px 16px; }
+  }
+
+  @media print {
+    .header, .btn, .tabs-nav, .nav-row, .top-bar button { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-logo">La Voie des Mots</span>
+  <span class="header-sep">—</span>
+  <span class="header-title">Gestion de salon</span>
+</div>
+
+<div class="container">
+
+  <!-- ÉCRAN ACCUEIL -->
+  <div id="screen-accueil" class="screen active">
+    <div class="top-bar">
+      <h2>Salons</h2>
+      <button class="btn btn-primary" onclick="showScreen('nouveau-salon')">+ Nouveau salon</button>
+    </div>
+    <div id="salons-liste"></div>
+    <div id="salons-vide" class="vide-state" style="display:none">
+      <p>Aucun salon enregistré.</p>
+      <button class="btn btn-primary" onclick="showScreen('nouveau-salon')">Créer mon premier salon</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN NOUVEAU SALON -->
+  <div id="screen-nouveau-salon" class="screen">
+    <div class="top-bar">
+      <button class="btn" onclick="showScreen('accueil')">← Retour</button>
+      <h2 style="margin:0">Nouveau salon</h2>
+      <div></div>
+    </div>
+    <div class="card">
+      <div class="grid2" style="margin-bottom:12px">
+        <div><label>Nom du salon *</label><input type="text" id="ns-nom" placeholder="ex. Salon du livre de Fronton" /></div>
+        <div><label>Lieu</label><input type="text" id="ns-lieu" placeholder="ex. Salle des fêtes" /></div>
+      </div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div><label>Date de début</label><input type="text" id="ns-date-debut" placeholder="ex. 12/04/2026" /></div>
+        <div><label>Date de fin (si plusieurs jours)</label><input type="text" id="ns-date-fin" placeholder="laisser vide si 1 seul jour" /></div>
+      </div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div>
+          <label>Nombre de jours</label>
+          <input type="number" id="ns-jours" min="1" max="10" value="1" oninput="updateNsPreview()" />
+        </div>
+        <div>
+          <label>Nombre de caisses</label>
+          <input type="number" id="ns-caisses" min="1" max="8" value="1" oninput="updateNsPreview()" />
+        </div>
+      </div>
+      <div id="ns-caisses-noms" style="margin-bottom:16px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" onclick="showScreen('accueil')">Annuler</button>
+        <button class="btn btn-primary" onclick="creerSalon()">Créer le salon →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN SALON -->
+  <div id="screen-salon" class="screen">
+    <div class="top-bar">
+      <button class="btn" onclick="showScreen('accueil')">← Salons</button>
+      <div>
+        <div id="salon-titre" style="font-size:17px;font-weight:600"></div>
+        <div id="salon-meta" class="salon-meta"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" onclick="exporterSalonComplet()">Export global</button>
+        <button class="btn btn-danger btn-sm" onclick="supprimerSalon()">Supprimer</button>
+      </div>
+    </div>
+
+    <div id="jours-nav" class="nav-row" style="display:none">
+      <span class="nav-row-label">Jour</span>
+    </div>
+    <div id="caisses-nav" class="nav-row" style="display:none">
+      <span class="nav-row-label">Caisse</span>
+    </div>
+
+    <div class="tabs-nav" id="etapes-nav"></div>
+
+    <!-- ÉTAPE 1 : OUVERTURE -->
+    <div id="etape-debut" class="section">
+      <h3>Fond de caisse — ouverture</h3>
+      <div class="card">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Compter les billets et pièces du fond de caisse de départ.</p>
+        <div style="font-weight:600;font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Billets</div>
+        <div id="billets-debut"></div>
+        <div class="sep"></div>
+        <div style="font-weight:600;font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Pièces</div>
+        <div id="pieces-debut"></div>
+        <div class="total-bar">
+          <span class="total-label">Total fond de caisse</span>
+          <span class="total-val" id="total-debut">0,00 €</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" onclick="showEtape('journal')">Suivant : Journal des ventes →</button>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : JOURNAL -->
+    <div id="etape-journal" class="section">
+      <h3>Journal des ventes</h3>
+      <div class="card">
+        <div class="alert alert-info" style="margin-bottom:14px">Reporte ici les totaux extraits de ton logiciel de caisse (PDF ou Excel).</div>
+        <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:8px;margin-bottom:8px;align-items:end">
+          <div></div><label>Total (€)</label><label>Nb transactions</label>
+        </div>
+        <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:8px;margin-bottom:8px;align-items:center">
+          <label style="margin:0">Carte bancaire</label>
+          <input type="number" id="j-cb" min="0" step="0.01" placeholder="0,00" oninput="calcJournal()" />
+          <input type="number" id="j-cb-n" min="0" step="1" placeholder="0" oninput="saveCurrentData()" />
+        </div>
+        <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:8px;margin-bottom:8px;align-items:center">
+          <label style="margin:0">Espèces</label>
+          <input type="number" id="j-esp" min="0" step="0.01" placeholder="0,00" oninput="calcJournal()" />
+          <input type="number" id="j-esp-n" min="0" step="1" placeholder="0" oninput="saveCurrentData()" />
+        </div>
+        <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:8px;margin-bottom:12px;align-items:center">
+          <label style="margin:0">Chèques</label>
+          <input type="number" id="j-chq" min="0" step="0.01" placeholder="0,00" oninput="calcJournal()" />
+          <input type="number" id="j-chq-n" min="0" step="1" placeholder="0" oninput="saveCurrentData()" />
+        </div>
+        <div>
+          <label>Notes / observations</label>
+          <textarea id="j-notes" rows="2" placeholder="Observations, incidents, remises..." oninput="saveCurrentData()"></textarea>
+        </div>
+        <div class="total-bar">
+          <span class="total-label">Total ventes</span>
+          <span class="total-val" id="total-journal">0,00 €</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between">
+        <button class="btn" onclick="showEtape('debut')">← Retour</button>
+        <button class="btn btn-primary" onclick="showEtape('fin')">Suivant : Clôture →</button>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 3 : CLÔTURE -->
+    <div id="etape-fin" class="section">
+      <h3>Caisse fin de journée</h3>
+      <div class="card">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Compter le contenu réel de la caisse en fin de salon.</p>
+        <div style="font-weight:600;font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Billets</div>
+        <div id="billets-fin"></div>
+        <div class="sep"></div>
+        <div style="font-weight:600;font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Pièces</div>
+        <div id="pieces-fin"></div>
+        <div class="total-bar">
+          <span class="total-label">Total caisse fin</span>
+          <span class="total-val" id="total-fin">0,00 €</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between">
+        <button class="btn" onclick="showEtape('journal')">← Retour</button>
+        <button class="btn btn-primary" onclick="showEtape('bilan')">Calculer le bilan →</button>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 4 : BILAN -->
+    <div id="etape-bilan" class="section">
+      <h3>Bilan de la journée</h3>
+      <div class="grid4" style="margin-bottom:1rem">
+        <div class="metric"><div class="metric-label">Fond départ</div><div class="metric-val" id="b-debut">—</div></div>
+        <div class="metric"><div class="metric-label">Ventes totales</div><div class="metric-val" id="b-total">—</div></div>
+        <div class="metric"><div class="metric-label">Caisse fin</div><div class="metric-val" id="b-fin">—</div></div>
+        <div class="metric"><div class="metric-label">Écart global</div><div class="metric-val" id="b-ecart">—</div></div>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table class="recap-table">
+          <thead>
+            <tr>
+              <th style="width:28%">Mode</th>
+              <th style="width:20%;text-align:right">Journal</th>
+              <th style="width:18%;text-align:right">Nb tx</th>
+              <th style="width:20%;text-align:right">Caisse</th>
+              <th style="width:14%;text-align:right">Écart</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Carte bancaire</td>
+              <td class="mono" style="text-align:right" id="r-cb-j">—</td>
+              <td style="text-align:right" id="r-cb-n">—</td>
+              <td style="text-align:right"><span class="badge badge-neu">non compt.</span></td>
+              <td style="text-align:right" id="r-cb-s"><span class="badge badge-neu">—</span></td>
+            </tr>
+            <tr>
+              <td>Espèces</td>
+              <td class="mono" style="text-align:right" id="r-esp-j">—</td>
+              <td style="text-align:right" id="r-esp-n">—</td>
+              <td class="mono" style="text-align:right" id="r-esp-c">—</td>
+              <td style="text-align:right" id="r-esp-s"></td>
+            </tr>
+            <tr>
+              <td>Chèques</td>
+              <td class="mono" style="text-align:right" id="r-chq-j">—</td>
+              <td style="text-align:right" id="r-chq-n">—</td>
+              <td style="text-align:right"><span class="badge badge-neu">non compt.</span></td>
+              <td style="text-align:right" id="r-chq-s"><span class="badge badge-neu">—</span></td>
+            </tr>
+            <tr>
+              <td>Total</td>
+              <td class="mono" style="text-align:right" id="r-tot-j">—</td>
+              <td style="text-align:right" id="r-tot-n">—</td>
+              <td class="mono" style="text-align:right" id="r-tot-c">—</td>
+              <td style="text-align:right" id="r-tot-s"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="bilan-notes-zone" style="display:none" class="card">
+        <label>Notes de la journée</label>
+        <p id="bilan-notes" style="font-size:13px;color:var(--text2);margin-top:4px"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:8px">
+        <button class="btn" onclick="showEtape('fin')">← Retour</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="imprimerBilan()">Imprimer</button>
+          <button class="btn btn-primary" onclick="exporterJour()">Exporter ce jour</button>
+        </div>
+      </div>
+      <div id="export-zone" style="display:none;margin-top:1rem" class="card">
+        <pre id="export-txt"></pre>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+          <button class="btn" onclick="copierExport()">Copier le texte</button>
+          <span id="copy-msg" class="copy-success" style="display:none">Copié !</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BILLETS = [500, 200, 100, 50, 20, 10, 5];
+const PIECES = [2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01];
+const STORAGE_KEY = 'lavoie_salons_v3';
+
+let state = { salons: [], currentSalonId: null, currentJour: 0, currentCaisse: 0 };
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try { const d = localStorage.getItem(STORAGE_KEY); if (d) state = JSON.parse(d); } catch(e) {}
+}
+
+function fmt(v) { return parseFloat(v).toFixed(2).replace('.', ',') + ' €'; }
+function r2(v) { return Math.round(v * 100) / 100; }
+
+function getSalon() { return state.salons.find(s => s.id === state.currentSalonId); }
+
+function getJourData() {
+  const s = getSalon(); if (!s) return null;
+  if (!s.jours) s.jours = [];
+  while (s.jours.length <= state.currentJour) s.jours.push({});
+  const j = s.jours[state.currentJour];
+  if (!j.caisses) j.caisses = [];
+  const nb = s.nbCaisses || 1;
+  while (j.caisses.length < nb) j.caisses.push({ debut: {}, fin: {}, journal: { cb:0,cbN:0,esp:0,espN:0,chq:0,chqN:0,notes:'' }});
+  return j.caisses[state.currentCaisse] || {};
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  if (id === 'accueil') renderAccueil();
+  if (id === 'nouveau-salon') { updateNsPreview(); }
+}
+
+function renderAccueil() {
+  const list = document.getElementById('salons-liste');
+  const vide = document.getElementById('salons-vide');
+  if (!state.salons || !state.salons.length) {
+    list.innerHTML = '';
+    vide.style.display = 'block';
+    return;
+  }
+  vide.style.display = 'none';
+  list.innerHTML = state.salons.slice().reverse().map(s => {
+    const nb = s.nbCaisses || 1;
+    const nj = s.nbJours || 1;
+    const tot = computeSalonTotal(s);
+    return `<div class="salon-item" onclick="ouvrirSalon('${s.id}')">
+      <div>
+        <div style="font-weight:600;font-size:15px">${s.nom}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${s.lieu ? s.lieu + ' · ' : ''}${s.dateDebut || ''}${s.dateFin ? ' → ' + s.dateFin : ''} · ${nj} jour(s) · ${nb} caisse(s)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge badge-info" style="font-family:'DM Mono',monospace">${tot}</span>
+        <span style="color:var(--text3);font-size:18px">›</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function computeSalonTotal(s) {
+  if (!s.jours) return '0,00 €';
+  let t = 0;
+  s.jours.forEach(j => { if (j.caisses) j.caisses.forEach(c => { const jd = c.journal || {}; t += r2((jd.cb||0) + (jd.esp||0) + (jd.chq||0)); }); });
+  return fmt(t);
+}
+
+function updateNsPreview() {
+  const nb = parseInt(document.getElementById('ns-caisses').value) || 1;
+  const zone = document.getElementById('ns-caisses-noms');
+  if (nb <= 1) { zone.innerHTML = ''; return; }
+  let html = '<div style="margin-bottom:8px"><label>Noms des caisses</label></div>';
+  for (let i = 0; i < nb; i++) {
+    html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:13px;color:var(--text2);min-width:68px;font-weight:500">Caisse ${i+1}</span>
+      <input type="text" id="caisse-nom-${i}" placeholder="ex. Entrée principale" style="max-width:240px" />
+    </div>`;
+  }
+  zone.innerHTML = html;
+}
+
+function creerSalon() {
+  const nom = document.getElementById('ns-nom').value.trim();
+  if (!nom) { alert('Donne un nom au salon.'); return; }
+  const nb = parseInt(document.getElementById('ns-caisses').value) || 1;
+  const nj = parseInt(document.getElementById('ns-jours').value) || 1;
+  const caisseNoms = [];
+  for (let i = 0; i < nb; i++) {
+    const el = document.getElementById('caisse-nom-' + i);
+    caisseNoms.push(el && el.value.trim() ? el.value.trim() : 'Caisse ' + (i + 1));
+  }
+  const salon = {
+    id: 's' + Date.now(),
+    nom,
+    lieu: document.getElementById('ns-lieu').value.trim(),
+    dateDebut: document.getElementById('ns-date-debut').value.trim(),
+    dateFin: document.getElementById('ns-date-fin').value.trim(),
+    nbJours: nj,
+    nbCaisses: nb,
+    caisseNoms,
+    jours: []
+  };
+  state.salons.push(salon);
+  saveState();
+  ouvrirSalon(salon.id);
+}
+
+function ouvrirSalon(id) {
+  state.currentSalonId = id;
+  state.currentJour = 0;
+  state.currentCaisse = 0;
+  saveState();
+  showScreen('salon');
+  renderSalonUI();
+  showEtape('debut');
+}
+
+function renderSalonUI() {
+  const s = getSalon(); if (!s) return;
+  document.getElementById('salon-titre').textContent = s.nom;
+  document.getElementById('salon-meta').textContent = [s.lieu, s.dateDebut ? (s.dateFin ? s.dateDebut + ' → ' + s.dateFin : s.dateDebut) : '', (s.nbJours||1) + ' jour(s)', (s.nbCaisses||1) + ' caisse(s)'].filter(Boolean).join(' · ');
+  renderJoursNav();
+  renderCaissesNav();
+  buildCaisseUI();
+  loadCurrentData();
+  calcJournal();
+  calcBilan();
+}
+
+function renderJoursNav() {
+  const s = getSalon(); if (!s) return;
+  const nj = s.nbJours || 1;
+  const nav = document.getElementById('jours-nav');
+  if (nj <= 1) { nav.style.display = 'none'; return; }
+  nav.style.display = 'flex';
+  const pills = nav.querySelectorAll('.jour-pill');
+  pills.forEach(p => p.remove());
+  for (let i = 0; i < nj; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'jour-pill' + (i === state.currentJour ? ' active' : '');
+    btn.textContent = s.dateDebut ? 'J' + (i+1) : 'Jour ' + (i+1);
+    btn.onclick = () => changerJour(i);
+    nav.appendChild(btn);
+  }
+}
+
+function renderCaissesNav() {
+  const s = getSalon(); if (!s) return;
+  const nb = s.nbCaisses || 1;
+  const nav = document.getElementById('caisses-nav');
+  if (nb <= 1) { nav.style.display = 'none'; return; }
+  nav.style.display = 'flex';
+  const pills = nav.querySelectorAll('.caisse-pill');
+  pills.forEach(p => p.remove());
+  for (let i = 0; i < nb; i++) {
+    const nom = (s.caisseNoms && s.caisseNoms[i]) || 'Caisse ' + (i+1);
+    const btn = document.createElement('button');
+    btn.className = 'caisse-pill' + (i === state.currentCaisse ? ' active' : '');
+    btn.textContent = nom;
+    btn.onclick = () => changerCaisse(i);
+    nav.appendChild(btn);
+  }
+}
+
+function changerJour(i) { saveCurrentData(); state.currentJour = i; saveState(); renderSalonUI(); }
+function changerCaisse(i) { saveCurrentData(); state.currentCaisse = i; saveState(); renderCaissesNav(); buildCaisseUI(); loadCurrentData(); calcJournal(); calcBilan(); }
+
+function buildCaisseUI() {
+  let bD = '', pD = '', bF = '', pF = '';
+  BILLETS.forEach(v => {
+    bD += `<div class="coin-row"><span class="coin-label">${v} €</span><input type="number" class="coin-input" id="D-b${v}" min="0" step="1" value="0" oninput="calcCaisse('D')" /><span class="coin-total" id="D-bt${v}">0,00 €</span></div>`;
+    bF += `<div class="coin-row"><span class="coin-label">${v} €</span><input type="number" class="coin-input" id="F-b${v}" min="0" step="1" value="0" oninput="calcCaisse('F')" /><span class="coin-total" id="F-bt${v}">0,00 €</span></div>`;
+  });
+  PIECES.forEach(v => {
+    const k = (v + '').replace('.', '_');
+    const lab = v < 1 ? (v * 100).toFixed(0) + ' c' : v + ' €';
+    pD += `<div class="coin-row"><span class="coin-label">${lab}</span><input type="number" class="coin-input" id="D-p${k}" min="0" step="1" value="0" oninput="calcCaisse('D')" /><span class="coin-total" id="D-pt${k}">0,00 €</span></div>`;
+    pF += `<div class="coin-row"><span class="coin-label">${lab}</span><input type="number" class="coin-input" id="F-p${k}" min="0" step="1" value="0" oninput="calcCaisse('F')" /><span class="coin-total" id="F-pt${k}">0,00 €</span></div>`;
+  });
+  document.getElementById('billets-debut').innerHTML = bD;
+  document.getElementById('pieces-debut').innerHTML = pD;
+  document.getElementById('billets-fin').innerHTML = bF;
+  document.getElementById('pieces-fin').innerHTML = pF;
+}
+
+function calcCaisse(p) {
+  let t = 0;
+  BILLETS.forEach(v => {
+    const el = document.getElementById(p + '-b' + v);
+    const n = el ? parseInt(el.value) || 0 : 0;
+    const s = n * v; t += s;
+    const te = document.getElementById(p + '-bt' + v);
+    if (te) te.textContent = fmt(s);
+  });
+  PIECES.forEach(v => {
+    const k = (v + '').replace('.', '_');
+    const el = document.getElementById(p + '-p' + k);
+    const n = el ? parseInt(el.value) || 0 : 0;
+    const s = r2(n * v); t += s;
+    const te = document.getElementById(p + '-pt' + k);
+    if (te) te.textContent = fmt(s);
+  });
+  t = r2(t);
+  const tel = document.getElementById('total-' + (p === 'D' ? 'debut' : 'fin'));
+  if (tel) tel.textContent = fmt(t);
+  saveCurrentData();
+  calcBilan();
+}
+
+function getCaisseTotal(p) {
+  let t = 0;
+  BILLETS.forEach(v => { const el = document.getElementById(p + '-b' + v); t += el ? (parseInt(el.value)||0) * v : 0; });
+  PIECES.forEach(v => { const k = (v+'').replace('.','_'); const el = document.getElementById(p + '-p' + k); t += el ? r2((parseInt(el.value)||0) * v) : 0; });
+  return r2(t);
+}
+
+function getCaisseData(p) {
+  const d = {};
+  BILLETS.forEach(v => { const el = document.getElementById(p + '-b' + v); d['b' + v] = el ? parseInt(el.value) || 0 : 0; });
+  PIECES.forEach(v => { const k = (v+'').replace('.','_'); const el = document.getElementById(p + '-p' + k); d['p' + k] = el ? parseInt(el.value) || 0 : 0; });
+  return d;
+}
+
+function setCaisseData(p, d) {
+  if (!d) return;
+  BILLETS.forEach(v => {
+    const el = document.getElementById(p + '-b' + v); if (el) el.value = d['b' + v] || 0;
+    const te = document.getElementById(p + '-bt' + v); if (te) te.textContent = fmt((d['b' + v] || 0) * v);
+  });
+  PIECES.forEach(v => {
+    const k = (v+'').replace('.','_');
+    const el = document.getElementById(p + '-p' + k); if (el) el.value = d['p' + k] || 0;
+    const s = r2((d['p' + k] || 0) * v);
+    const te = document.getElementById(p + '-pt' + k); if (te) te.textContent = fmt(s);
+  });
+  const tel = document.getElementById('total-' + (p === 'D' ? 'debut' : 'fin'));
+  if (tel) tel.textContent = fmt(getCaisseTotal(p));
+}
+
+function saveCurrentData() {
+  const jd = getJourData(); if (!jd) return;
+  jd.debut = getCaisseData('D');
+  jd.fin = getCaisseData('F');
+  jd.journal = {
+    cb: parseFloat(document.getElementById('j-cb').value) || 0,
+    cbN: parseInt(document.getElementById('j-cb-n').value) || 0,
+    esp: parseFloat(document.getElementById('j-esp').value) || 0,
+    espN: parseInt(document.getElementById('j-esp-n').value) || 0,
+    chq: parseFloat(document.getElementById('j-chq').value) || 0,
+    chqN: parseInt(document.getElementById('j-chq-n').value) || 0,
+    notes: (document.getElementById('j-notes') || {}).value || ''
+  };
+  saveState();
+}
+
+function loadCurrentData() {
+  const jd = getJourData();
+  setCaisseData('D', jd ? jd.debut : {});
+  setCaisseData('F', jd ? jd.fin : {});
+  const jr = jd ? jd.journal : {};
+  const sv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  sv('j-cb', jr.cb || ''); sv('j-cb-n', jr.cbN || '');
+  sv('j-esp', jr.esp || ''); sv('j-esp-n', jr.espN || '');
+  sv('j-chq', jr.chq || ''); sv('j-chq-n', jr.chqN || '');
+  sv('j-notes', jr.notes || '');
+  const tj = document.getElementById('total-journal');
+  if (tj) tj.textContent = fmt(r2((jr.cb||0) + (jr.esp||0) + (jr.chq||0)));
+}
+
+function calcJournal() {
+  const cb = parseFloat(document.getElementById('j-cb').value) || 0;
+  const esp = parseFloat(document.getElementById('j-esp').value) || 0;
+  const chq = parseFloat(document.getElementById('j-chq').value) || 0;
+  const tj = document.getElementById('total-journal');
+  if (tj) tj.textContent = fmt(r2(cb + esp + chq));
+  saveCurrentData();
+  calcBilan();
+}
+
+function calcBilan() {
+  const jd = getJourData(); if (!jd) return;
+  const debut = getCaisseTotal('D');
+  const fin = getCaisseTotal('F');
+  const jr = jd.journal || {};
+  const cb = jr.cb||0, esp = jr.esp||0, chq = jr.chq||0;
+  const cbN = jr.cbN||0, espN = jr.espN||0, chqN = jr.chqN||0;
+  const totJ = r2(cb + esp + chq);
+  const totN = cbN + espN + chqN;
+  const espCaisse = r2(fin - debut);
+  const eEsp = r2(espCaisse - esp);
+  const eTot = r2(fin - debut - totJ);
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('b-debut', fmt(debut)); set('b-total', fmt(totJ)); set('b-fin', fmt(fin));
+
+  const ecEl = document.getElementById('b-ecart');
+  if (ecEl) { ecEl.textContent = fmt(Math.abs(eTot)); ecEl.className = 'metric-val ' + (Math.abs(eTot) < 0.01 ? 'ok' : 'ko'); }
+
+  set('r-cb-j', fmt(cb)); set('r-cb-n', cbN || '—');
+  set('r-esp-j', fmt(esp)); set('r-esp-n', espN || '—'); set('r-esp-c', fmt(espCaisse));
+  set('r-chq-j', fmt(chq)); set('r-chq-n', chqN || '—');
+  set('r-tot-j', fmt(totJ)); set('r-tot-n', totN || '—'); set('r-tot-c', fmt(espCaisse));
+
+  const badge = (e) => Math.abs(e) < 0.01
+    ? '<span class="badge badge-ok">OK</span>'
+    : '<span class="badge badge-ko">' + (e > 0 ? '+' : '') + e.toFixed(2).replace('.', ',') + ' €</span>';
+
+  const setI = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+  setI('r-esp-s', badge(eEsp));
+  setI('r-tot-s', badge(eTot));
+
+  const notes = jr.notes || '';
+  const nz = document.getElementById('bilan-notes-zone');
+  if (nz) nz.style.display = notes ? 'block' : 'none';
+  const np = document.getElementById('bilan-notes');
+  if (np) np.textContent = notes;
+
+  set('r-tot-c', fmt(espCaisse));
+}
+
+function showEtape(id) {
+  document.querySelectorAll('#screen-salon .section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('etape-' + id);
+  if (el) el.classList.add('active');
+  if (id === 'bilan') calcBilan();
+  updateStepNav(id);
+}
+
+function updateStepNav(current) {
+  const steps = [{id:'debut',label:'Ouverture'},{id:'journal',label:'Ventes'},{id:'fin',label:'Clôture'},{id:'bilan',label:'Bilan'}];
+  const nav = document.getElementById('etapes-nav');
+  if (!nav) return;
+  nav.innerHTML = steps.map((s, i) => `<button class="tab-btn${s.id===current?' active':''}" onclick="showEtape('${s.id}')">${i+1}. ${s.label}</button>`).join('');
+}
+
+function buildExportJour(salonId, jourIdx, caisseIdx) {
+  const s = state.salons.find(sl => sl.id === salonId); if (!s) return '';
+  if (!s.jours || !s.jours[jourIdx]) return '';
+  const j = s.jours[jourIdx];
+  if (!j.caisses || !j.caisses[caisseIdx]) return '';
+  const cdata = j.caisses[caisseIdx];
+  const jr = cdata.journal || {};
+  const cb = jr.cb||0, esp = jr.esp||0, chq = jr.chq||0;
+  const totJ = r2(cb + esp + chq);
+  const debutT = computeCaisseTotal(cdata.debut);
+  const finT = computeCaisseTotal(cdata.fin);
+  const espCaisse = r2(finT - debutT);
+  const eEsp = r2(espCaisse - esp);
+  const eTot = r2(finT - debutT - totJ);
+  const cn = (s.caisseNoms && s.caisseNoms[caisseIdx]) || 'Caisse ' + (caisseIdx + 1);
+  const jLabel = s.nbJours > 1 ? 'Jour ' + (jourIdx + 1) : 'Journée';
+  const SEP = '═'.repeat(44);
+  const LINE = '─'.repeat(44);
+  return `${SEP}
+  ${s.nom}
+  ${[s.lieu, s.dateDebut].filter(Boolean).join(' — ')}
+  ${jLabel} — ${cn}
+${SEP}
+
+Fond de caisse départ   : ${fmt(debutT)}
+Total ventes (journal)  : ${fmt(totJ)}
+  dont CB               : ${fmt(cb)}${jr.cbN ? ' (' + jr.cbN + ' transactions)' : ''}
+  dont Espèces          : ${fmt(esp)}${jr.espN ? ' (' + jr.espN + ' transactions)' : ''}
+  dont Chèques          : ${fmt(chq)}${jr.chqN ? ' (' + jr.chqN + ' transactions)' : ''}
+Caisse fin (comptée)    : ${fmt(finT)}
+${LINE}
+Espèces journal         : ${fmt(esp)}
+Espèces caisse réelle   : ${fmt(espCaisse)}
+Écart espèces           : ${(eEsp>=0?'+':'')}${fmt(eEsp)}  ${Math.abs(eEsp)<0.01?'[OK]':'[ÉCART !]'}
+${LINE}
+Écart global            : ${(eTot>=0?'+':'')}${fmt(eTot)}  ${Math.abs(eTot)<0.01?'[OK]':'[ÉCART !]'}
+${SEP}${jr.notes ? '\n\nNotes : ' + jr.notes : ''}`;
+}
+
+function computeCaisseTotal(d) {
+  if (!d) return 0;
+  let t = 0;
+  BILLETS.forEach(v => { t += (d['b'+v]||0) * v; });
+  PIECES.forEach(v => { const k = (v+'').replace('.','_'); t += r2((d['p'+k]||0) * v); });
+  return r2(t);
+}
+
+function exporterJour() {
+  saveCurrentData();
+  const txt = buildExportJour(state.currentSalonId, state.currentJour, state.currentCaisse);
+  document.getElementById('export-zone').style.display = 'block';
+  document.getElementById('export-txt').textContent = txt;
+}
+
+function exporterSalonComplet() {
+  saveCurrentData();
+  const s = getSalon(); if (!s) return;
+  const SEP = '═'.repeat(44);
+  let txt = `${SEP}\n  ${s.nom.toUpperCase()}\n  ${[s.lieu, s.dateDebut, s.dateFin ? '→ '+s.dateFin : ''].filter(Boolean).join(' ')}\n${SEP}\n\n`;
+  let grandTotal = 0;
+  for (let j = 0; j < (s.nbJours||1); j++) {
+    txt += (s.nbJours > 1 ? `JOUR ${j+1}\n` : 'JOURNÉE\n') + '─'.repeat(44) + '\n';
+    if (!s.jours || !s.jours[j] || !s.jours[j].caisses) { txt += '  (aucune donnée)\n\n'; continue; }
+    for (let c = 0; c < (s.nbCaisses||1); c++) {
+      const cn = (s.caisseNoms && s.caisseNoms[c]) || 'Caisse ' + (c+1);
+      const cdata = s.jours[j].caisses[c];
+      const jr = cdata ? cdata.journal : {};
+      const cb = jr?jr.cb||0:0, esp = jr?jr.esp||0:0, chq = jr?jr.chq||0:0;
+      const totJ = r2(cb + esp + chq);
+      grandTotal += totJ;
+      const debutT = computeCaisseTotal(cdata ? cdata.debut : null);
+      const finT = computeCaisseTotal(cdata ? cdata.fin : null);
+      const eTot = r2(finT - debutT - totJ);
+      txt += `  ${cn}\n`;
+      txt += `    CB ${fmt(cb)} | Espèces ${fmt(esp)} | Chèques ${fmt(chq)} | Total ${fmt(totJ)}\n`;
+      txt += `    Écart : ${(eTot>=0?'+':'')}${fmt(eTot)}  ${Math.abs(eTot)<0.01?'[OK]':'[ÉCART !]'}\n\n`;
+    }
+  }
+  txt += `${SEP}\nTOTAL SALON : ${fmt(grandTotal)}\n${SEP}`;
+  showEtape('bilan');
+  document.getElementById('export-zone').style.display = 'block';
+  document.getElementById('export-txt').textContent = txt;
+  document.querySelector('#screen-salon').scrollTop = 9999;
+}
+
+function copierExport() {
+  const txt = document.getElementById('export-txt').textContent;
+  const msg = document.getElementById('copy-msg');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => {
+      msg.style.display = 'inline'; setTimeout(() => { msg.style.display = 'none'; }, 2000);
+    }).catch(() => alert('Sélectionne le texte et copie manuellement.'));
+  }
+}
+
+function imprimerBilan() { window.print(); }
+
+function supprimerSalon() {
+  if (!confirm('Supprimer ce salon et toutes ses données ? Cette action est irréversible.')) return;
+  state.salons = state.salons.filter(s => s.id !== state.currentSalonId);
+  state.currentSalonId = null;
+  saveState();
+  showScreen('accueil');
+}
+
+loadState();
+showScreen('accueil');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+const installBanner = document.createElement('div');
+installBanner.style.cssText = 'display:none;position:fixed;bottom:16px;right:16px;z-index:999;background:#2d5a3d;color:#fff;padding:12px 18px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.18);align-items:center;gap:10px';
+installBanner.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><path d="M12 2v13M7 11l5 5 5-5"/><path d="M3 19h18"/></svg> Installer l\'application';
+document.body.appendChild(installBanner);
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.style.display = 'flex';
+});
+
+installBanner.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') installBanner.style.display = 'none';
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => { installBanner.style.display = 'none'; });
+</script>
+</body>
+</html>
